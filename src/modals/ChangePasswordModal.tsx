@@ -45,7 +45,7 @@ export function ChangePasswordModal({ email, onClose }: { email: string; onClose
             <MailCheck size={22} aria-hidden="true" />
             <div>
               <p><strong>Check your inbox.</strong> A link is on its way to {sentTo}. Open it to choose a new password.</p>
-              <p className="modalTextMuted">The link works once and expires in 60 minutes. Your current password keeps working until you use it. Nothing after a few minutes? Look in Outlook's Junk Email folder.</p>
+              <p className="modalTextMuted">The link works once and expires in 30 minutes. Your current password keeps working until you use it. Nothing after a few minutes? Look in Outlook's Junk Email folder.</p>
             </div>
           </div>
         ) : (

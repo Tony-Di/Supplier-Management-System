@@ -369,7 +369,7 @@ function LinkSent({ email, onBack, backLabel }: { email: string; onBack: () => v
       <MailCheck className="signInSentIcon" size={34} aria-hidden="true" />
       <h2 className="signInHeading">Check your inbox</h2>
       <p className="signInSub">
-        If <strong>{email}</strong> can use this system, an email with a link is on its way. The link works once and expires in 60 minutes.
+        If <strong>{email}</strong> can use this system, an email with a link is on its way. The link works once and expires in 30 minutes.
       </p>
       <p className="signInNote">Nothing after a few minutes? Look in Outlook's Junk Email folder, then ask for a new link.</p>
       <p className="signInSwitch"><BackLink onBack={onBack} label={backLabel} /></p>

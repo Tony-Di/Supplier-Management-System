@@ -6,7 +6,7 @@ import { USER_COLUMNS, toUser, type User } from "./users";
 type Executor = Pick<PoolClient, "query">;
 
 /** How long an emailed sign-up or password link works. */
-export const LINK_MINUTES = 60;
+export const LINK_MINUTES = 30;
 
 export interface Account {
   user: User;
