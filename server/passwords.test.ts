@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { hashLinkToken, hashPassword, newLinkToken, passwordProblem, verifyPassword } from "./passwords";
-import { passwordLinkUrl, signUpMail } from "./passwordMail";
+import { passwordLinkUrl, resetMail, signUpMail } from "./passwordMail";
 
 test("a hashed password verifies, and nothing else does", async () => {
   const hash = await hashPassword("packaging-2026");
@@ -45,4 +45,23 @@ test("the emailed link carries its token in the fragment and the name is escaped
   assert.match(mail.text, /Hello <b>Ana<\/b> & Co,/);
   assert.match(mail.html, /Hello &#60;b&#62;Ana&#60;\/b&#62; &#38; Co,/);
   assert.match(mail.text, /Set your password: https:\/\/sourcing\.segsolar\.com\/#set-password=abc_123-x/);
+});
+
+test("each email says when its link expires, in the text and the HTML, and has one link", () => {
+  const url = passwordLinkUrl("https://sourcing.segsolar.com", "abc_123-x");
+  for (const mail of [signUpMail("a@segsolar.com", "Ana", url), resetMail("a@segsolar.com", "Ana", url)]) {
+    assert.match(mail.subject, /password — SEG Global Sourcing$/);
+    assert.match(mail.text, /The link works once and expires in \d+ minutes\./);
+    assert.match(mail.html, /The link works once and expires in \d+ minutes\./);
+    assert.equal(mail.html.match(/<a href=/g)?.length, 1);
+  }
+});
+
+test("the logo is sent inside the email, and nothing is loaded from elsewhere", () => {
+  const mail = signUpMail("a@segsolar.com", "Ana", passwordLinkUrl("https://sourcing.segsolar.com", "abc"));
+  const [logo] = mail.images ?? [];
+  assert.match(mail.html, new RegExp(`<img src="cid:${logo.cid}"[^>]* alt="SEG Solar"`));
+  assert.equal(logo.contentType, "image/png");
+  assert.deepEqual([...logo.content.subarray(0, 8)], [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  assert.equal(mail.html.match(/src="(?!cid:)/g), null);
 });

@@ -2,11 +2,21 @@ import nodemailer from "nodemailer";
 
 import { getConfig } from "./config";
 
+/** A picture the HTML shows as `<img src="cid:...">`. */
+export interface MailImage {
+  cid: string;
+  filename: string;
+  contentType: string;
+  content: Buffer;
+}
+
 export interface Mail {
   to: string;
   subject: string;
   text: string;
   html: string;
+  /** Sent inside the email, because Outlook hides pictures an email links to until the reader allows them. */
+  images?: MailImage[];
 }
 
 export type MailTransport = (mail: Mail) => Promise<void>;
@@ -27,8 +37,12 @@ function configuredTransport(): MailTransport {
     secure: mail.port === 465,
     auth: mail.user ? { user: mail.user, pass: mail.password } : undefined,
   });
-  return async (message) => {
-    await smtp.sendMail({ from: mail.from, ...message });
+  return async ({ images, ...message }) => {
+    await smtp.sendMail({
+      from: mail.from,
+      ...message,
+      attachments: images?.map((image) => ({ ...image, contentDisposition: "inline" as const })),
+    });
   };
 }
 
